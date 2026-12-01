@@ -493,7 +493,7 @@ async function fetchSheet(){
 }
 
 let st = {line:null, piece:null, h:160, w:65, shape:{chest:1,stomach:1,hips:1}, cm:{}, fit:'regular', step:-1, sel:null, last:null};
-try { const s = JSON.parse(localStorage.getItem('azora-size2')||'{}'); ['h','w','fit','last'].forEach(k=>{ if(s[k]!=null) st[k]=s[k]; }); if (s.cm) st.cm = s.cm; if (s.shape) Object.assign(st.shape, s.shape); } catch(_){}
+try { const s = JSON.parse(localStorage.getItem('azora-size2')||'{}'); ['h','w','fit','last'].forEach(k=>{ if(s[k]!=null) st[k]=s[k]; }); if (s.shape) Object.assign(st.shape, s.shape); } catch(_){}
 const save = () => { try { localStorage.setItem('azora-size2', JSON.stringify(st)); } catch(_){} };
 const P = () => PIECES.find(p=>p.key===st.piece);
 // the sizes this piece offers: in Azora order, only sizes with a visible row
@@ -559,7 +559,7 @@ function areasHTML(){
 const cmSet = (a, v) => { st.cm[a] = Math.max(CM[a].min, Math.min(CM[a].max, Math.round(v))); bodyFocus = a; };
 $('areas').addEventListener('input', e=>{ const m=e.target.closest('.mctl'); if(!m || e.target.type!=='range') return; cmSet(m.dataset.m, +e.target.value); render(); });
 $('areas').addEventListener('click', e=>{
-  const o=e.target.closest('.opts button'); if (o){ st.shape[o.dataset.a]=+o.dataset.i; bodyFocus=o.dataset.a; render(); return; }
+  const o=e.target.closest('.opts button'); if (o){ st.shape[o.dataset.a]=+o.dataset.i; delete st.cm[o.dataset.a]; bodyFocus=o.dataset.a; render(); return; }
   const c=e.target.closest('.clr'); if (c){ delete st.cm[c.dataset.a]; render(); return; }
   const b=e.target.closest('.pm'), m=e.target.closest('.mctl'); if(!b||!m) return; cmSet(m.dataset.m, cmVal(m.dataset.m) + +b.dataset.d); render(); });
 function bodyUpdate(){
@@ -567,7 +567,7 @@ function bodyUpdate(){
   document.querySelectorAll('#areas .mctl').forEach(m=>{ const a = m.dataset.m, v = cmVal(a), set = st.cm[a]!=null;
     m.querySelectorAll('.opts button').forEach(b=>b.setAttribute('aria-pressed', st.shape[a]===+b.dataset.i));
     const mv = m.querySelector('.mv'); mv.classList.toggle('no', !set);
-    mv.innerHTML = set ? `${v} <small>${L('سم','cm')}</small> <button type="button" class="clr" data-a="${a}">${L('مسح','clear')}</button>` : L('مش محدد','Not set');
+    mv.innerHTML = set ? `${v} <small>${L('سم','cm')}</small> <button type="button" class="clr" data-a="${a}">${L('مسح','clear')}</button>` : `${L('مش محدد','Not set')} <small>· ${L('المتوقع حوالي','our guess ~')} ${v} ${L('سم','cm')}</small>`;
     const r = m.querySelector('input'); if (+r.value!==v) r.value = v;
   });
   bodyTo({c:cmVal('chest'), s:cmVal('stomach'), hp:cmVal('hips')}, p.areas);
