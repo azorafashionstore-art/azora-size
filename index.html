@@ -426,7 +426,7 @@ function load(raw){
     // optional columns are found by their header, so their order in the sheet doesn't matter
     const hd = (d.pieces||[]).find(r=>/اسم القطعة/.test(r.join(' '))) || [];
     const col = re => hd.findIndex(h=>re.test(String(h)));
-    const cMax = col(/أقصى وزن|اقصى وزن|أقصي وزن|اقصي وزن/), cRule = col(/ياخد قرار|يأخذ قرار|بيغي[ّ]?ر المقاس/), cNeed = col(/كام منطق/), cEn = col(/(بالإنجليزي|بالانجليزي|english)/i) >= 0 && !/كود/.test(hd[col(/(بالإنجليزي|بالانجليزي|english)/i)]) ? col(/(بالإنجليزي|بالانجليزي|english)/i) : (hd.length ? -1 : 9);
+    const cMax = col(/أقصى وزن|اقصى وزن|أقصي وزن|اقصي وزن/), cRule = col(/ياخد قرار|يأخذ قرار|بيغي[ّ]?ر المقاس/), cNeed = col(/كام منطق|كبيرة في|يكب[ّ]?ر مقاس/), cEn = col(/(بالإنجليزي|بالانجليزي|english)/i) >= 0 && !/كود/.test(hd[col(/(بالإنجليزي|بالانجليزي|english)/i)]) ? col(/(بالإنجليزي|بالانجليزي|english)/i) : (hd.length ? -1 : 9);
     const mine = (d.pieces||[]).filter(r=>r[0] && r[1] && !/اسم القطعة|كود/.test(r[0]+r[1]) && !off(r[8])).map(r=>{
       const code = String(r[0]).trim().toLowerCase();
       return {key:`${L.k}-${code}`, code, line:L.k, name:String(r[1]).trim(),
@@ -435,8 +435,8 @@ function load(raw){
         slim:num(r[5]) ?? 0, relaxed:num(r[6]) ?? 1, img:String(r[7]||'').trim(), en:cEn>=0 ? String(r[cEn]||'').trim() : '', max:cMax>=0 && num(r[cMax])>0 ? num(r[cMax]) : null,
         // "الموقع ياخد قرار من شكل الجسم وطريقة اللبس؟": ticked = body choices and tight/loose change the size; unticked = shown on the screenshot only, size from height and weight. No column = decides (old sheets)
         bodyRule: cRule<0 || yes(r[cRule]),
-        // "يكبّر المقاس لو كام منطقة أكبر؟": منطقة واحدة = 1, منطقتين = 2, كل المناطق / فاضي / no column = all (the original rule)
-        need: (v => /واحد|^\s*[1١]\s*$/.test(v) ? 1 : /منطقتين|اتنين|^\s*[2٢]\s*$/.test(v) ? 2 : 0)(cNeed>=0 ? String(r[cNeed]||'') : '')};
+        // "يكبّر مقاس لو كبيرة في:": أي منطقة = 1, أي منطقتين = 2, كل المناطق / فاضي / no column = all (the original rule)
+        need: (v => /منطقتين|اتنين|^\s*[2٢]\s*$/.test(v) ? 2 : /واحد|أي منطقة|اي منطقة|^\s*[1١]\s*$/.test(v) ? 1 : 0)(cNeed>=0 ? String(r[cNeed]||'') : '')};
     });
     // column H "ظاهر في الموقع": unchecking a normal-height row hides that size for the piece; unchecking a custom row drops just that row
     const hidden = new Set();
